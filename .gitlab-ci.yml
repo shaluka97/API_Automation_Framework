@@ -1,0 +1,132 @@
+image: maven:3.8-openjdk-17
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version"
+
+cache:
+  paths:
+    - .m2/repository/
+    - target/
+
+stages:
+  - build
+  - test
+  - report
+
+# Build stage
+build:
+  stage: build
+  script:
+    - echo "Building the application..."
+    - mvn $MAVEN_CLI_OPTS clean compile
+  artifacts:
+    paths:
+      - target/
+    expire_in: 1 hour
+
+# Test stages for different environments
+test:dev:
+  stage: test
+  script:
+    - echo "Running tests on DEV environment..."
+    - mvn $MAVEN_CLI_OPTS test -Denv=dev
+  only:
+    - develop
+  artifacts:
+    when: always
+    paths:
+      - target/cucumber-reports/
+      - target/extent-reports/
+      - target/allure-results/
+    reports:
+      junit: target/cucumber-reports/cucumber.xml
+    expire_in: 7 days
+
+test:qa:
+  stage: test
+  script:
+    - echo "Running tests on QA environment..."
+    - mvn $MAVEN_CLI_OPTS test -Denv=qa
+  only:
+    - qa
+    - merge_requests
+  artifacts:
+    when: always
+    paths:
+      - target/cucumber-reports/
+      - target/extent-reports/
+      - target/allure-results/
+    reports:
+      junit: target/cucumber-reports/cucumber.xml
+    expire_in: 7 days
+
+test:smoke:
+  stage: test
+  script:
+    - echo "Running smoke tests..."
+    - mvn $MAVEN_CLI_OPTS test -Dtest=SmokeTestRunner -Denv=qa
+  only:
+    - main
+    - master
+  artifacts:
+    when: always
+    paths:
+      - target/cucumber-reports/
+      - target/extent-reports/
+    reports:
+      junit: target/cucumber-reports/cucumber.xml
+    expire_in: 7 days
+
+test:regression:
+  stage: test
+  script:
+    - echo "Running regression tests..."
+    - mvn $MAVEN_CLI_OPTS test -Dtest=RegressionTestRunner -Denv=qa
+  only:
+    - schedules
+  artifacts:
+    when: always
+    paths:
+      - target/cucumber-reports/
+      - target/extent-reports/
+      - target/allure-results/
+    reports:
+      junit: target/cucumber-reports/cucumber.xml
+    expire_in: 30 days
+
+# Report generation
+allure:report:
+  stage: report
+  dependencies:
+    - test:qa
+  script:
+    - echo "Generating Allure report..."
+    - mvn allure:report
+  artifacts:
+    paths:
+      - target/site/allure-maven-plugin/
+    expire_in: 30 days
+  only:
+    - main
+    - master
+    - qa
+
+# Manual job for production testing
+test:prod:
+  stage: test
+  script:
+    - echo "Running tests on PRODUCTION environment..."
+    - mvn $MAVEN_CLI_OPTS test -Dtest=SmokeTestRunner -Denv=prod
+  when: manual
+  only:
+    - main
+    - master
+  artifacts:
+    when: always
+    paths:
+      - target/cucumber-reports/
+      - target/extent-reports/
+    reports:
+      junit: target/cucumber-reports/cucumber.xml
+    expire_in: 30 days
