@@ -36,7 +36,37 @@ public class CommonStepDefinitions {
     public void iUseAuthentication(String authType) {
         requestBuilder.withAuth(authType);
     }
-    
+
+    @Given("I set base URL to {string}")
+    public void iSetBaseUrlTo(String baseUrl) {
+        requestBuilder.withBaseUrl(baseUrl);
+        System.out.println("Base URL set to: " + baseUrl);
+    }
+
+    @Given("I use basic authentication with username {string} and password {string}")
+    public void iUseBasicAuthenticationWithUsernameAndPassword(String username, String password) {
+        requestBuilder.withBasicAuth(username, password);
+        System.out.println("Basic auth configured for user: " + username);
+    }
+
+    @Given("I use bearer token {string}")
+    public void iUseBearerToken(String token) {
+        requestBuilder.withBearerToken(token);
+        System.out.println("Bearer token authentication configured");
+    }
+
+    @Given("I use API key {string} with header {string}")
+    public void iUseApiKeyWithHeader(String apiKey, String headerName) {
+        requestBuilder.withApiKey(headerName, apiKey);
+        System.out.println("API Key configured with header: " + headerName);
+    }
+
+    @Given("I use OAuth2 token {string}")
+    public void iUseOAuth2Token(String token) {
+        requestBuilder.withOAuth2Token(token);
+        System.out.println("OAuth2 token authentication configured");
+    }
+
     @Given("I set base path to {string}")
     public void iSetBasePathTo(String basePath) {
         requestBuilder.withBasePath(basePath);

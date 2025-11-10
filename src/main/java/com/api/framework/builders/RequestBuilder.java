@@ -15,17 +15,20 @@ import java.util.Map;
  * Builder class for constructing and executing REST API requests
  */
 public class RequestBuilder {
-    
+
     private RequestSpecification requestSpec;
     private final ConfigManager config;
-    private final AuthenticationManager authManager;
-    
+    private AuthenticationManager authManager;
+    private String customBaseUrl;
+
     public RequestBuilder() {
         this.config = ConfigManager.getInstance();
+        // Set default base URL from config
         RestAssured.baseURI = config.getBaseUrl();
         this.requestSpec = RestAssured.given();
         this.authManager = AuthFactory.getAuthHandler();
-        
+        this.customBaseUrl = null;
+
         // Set default configurations
         this.requestSpec
                 .contentType(ContentType.JSON)
@@ -47,6 +50,48 @@ public class RequestBuilder {
     public RequestBuilder withAuth(String authType) {
         AuthenticationManager specificAuth = AuthFactory.getAuthHandler(authType);
         this.requestSpec = specificAuth.applyAuth(this.requestSpec);
+        return this;
+    }
+
+    /**
+     * Apply Basic authentication with custom credentials
+     */
+    public RequestBuilder withBasicAuth(String username, String password) {
+        this.requestSpec.auth().preemptive().basic(username, password);
+        return this;
+    }
+
+    /**
+     * Apply Bearer token authentication with custom token
+     */
+    public RequestBuilder withBearerToken(String token) {
+        this.requestSpec.header("Authorization", "Bearer " + token);
+        return this;
+    }
+
+    /**
+     * Apply API Key authentication with custom key
+     */
+    public RequestBuilder withApiKey(String headerName, String apiKey) {
+        this.requestSpec.header(headerName, apiKey);
+        return this;
+    }
+
+    /**
+     * Apply OAuth2 authentication with custom token
+     */
+    public RequestBuilder withOAuth2Token(String token) {
+        this.requestSpec.auth().oauth2(token);
+        return this;
+    }
+
+    /**
+     * Set custom base URL for this request
+     * Overrides the environment configuration
+     */
+    public RequestBuilder withBaseUrl(String baseUrl) {
+        this.customBaseUrl = baseUrl;
+        this.requestSpec.baseUri(baseUrl);
         return this;
     }
     
