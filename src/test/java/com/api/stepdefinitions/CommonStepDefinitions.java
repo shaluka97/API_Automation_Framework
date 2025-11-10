@@ -230,7 +230,35 @@ public class CommonStepDefinitions {
         String value = ScenarioContext.getContext(variableName, String.class);
         requestBuilder.withQueryParam(paramName, value);
     }
-    
+
+    @And("I use saved value {string} as bearer token")
+    public void iUseSavedValueAsBearerToken(String variableName) {
+        String token = ScenarioContext.getContext(variableName, String.class);
+        requestBuilder.withBearerToken(token);
+        System.out.println("Using saved bearer token from variable: " + variableName);
+    }
+
+    @And("I use saved value {string} as API key with header {string}")
+    public void iUseSavedValueAsApiKeyWithHeader(String variableName, String headerName) {
+        String apiKey = ScenarioContext.getContext(variableName, String.class);
+        requestBuilder.withApiKey(headerName, apiKey);
+        System.out.println("Using saved API key from variable: " + variableName + " with header: " + headerName);
+    }
+
+    @And("I use saved value {string} as header {string}")
+    public void iUseSavedValueAsHeader(String variableName, String headerName) {
+        String value = ScenarioContext.getContext(variableName, String.class);
+        requestBuilder.withHeader(headerName, value);
+        System.out.println("Using saved value from '" + variableName + "' as header: " + headerName);
+    }
+
+    @And("I use saved value {string} for basic authentication username with password {string}")
+    public void iUseSavedValueForBasicAuthUsernameWithPassword(String usernameVariable, String password) {
+        String username = ScenarioContext.getContext(usernameVariable, String.class);
+        requestBuilder.withBasicAuth(username, password);
+        System.out.println("Using saved username for basic auth: " + username);
+    }
+
     @And("I wait for {int} seconds")
     public void iWaitForSeconds(int seconds) throws InterruptedException {
         Thread.sleep(seconds * 1000L);
