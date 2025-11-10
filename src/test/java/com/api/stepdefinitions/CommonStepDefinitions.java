@@ -209,7 +209,17 @@ public class CommonStepDefinitions {
     public void theContentTypeShouldBe(String contentType) {
         new ResponseValidator(response).validateContentType(contentType);
     }
-    
+
+    @Then("the response body should be empty")
+    public void theResponseBodyShouldBeEmpty() {
+        new ResponseValidator(response).validateResponseBodyIsEmpty();
+    }
+
+    @Then("the response body should not be empty")
+    public void theResponseBodyShouldNotBeEmpty() {
+        new ResponseValidator(response).validateResponseBodyIsNotEmpty();
+    }
+
     // ==================== AND Steps ====================
     
     @And("I save the response value from {string} as {string}")

@@ -150,6 +150,26 @@ public class ResponseValidator {
                 "Expected content type to contain '" + expectedContentType + "' but got '" + actualContentType + "'");
         return this;
     }
+
+    /**
+     * Validate response body is empty
+     */
+    public ResponseValidator validateResponseBodyIsEmpty() {
+        String responseBody = response.getBody().asString();
+        Assertions.assertTrue(responseBody == null || responseBody.trim().isEmpty(),
+                "Expected response body to be empty but got: " + responseBody);
+        return this;
+    }
+
+    /**
+     * Validate response body is not empty
+     */
+    public ResponseValidator validateResponseBodyIsNotEmpty() {
+        String responseBody = response.getBody().asString();
+        Assertions.assertFalse(responseBody == null || responseBody.trim().isEmpty(),
+                "Expected response body to not be empty");
+        return this;
+    }
     
     /**
      * Custom validation using lambda
